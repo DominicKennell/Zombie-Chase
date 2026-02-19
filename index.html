@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZOMBIE CHASE! — Multiplayer</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark: #0d3b1e;
+  --green-mid: #1a5c30;
+  --green-bright: #7fff4f;
+  --green-cell1: #c8e6a0;
+  --green-cell2: #b8da88;
+  --orange: #ff6b35;
+  --orange-dark: #cc3300;
+  --gold: #ffd700;
+  --blue: #4fa8d4;
+  --blue-dark: #1a5c8a;
+  --human-warm: #d47a00;
+  --human-light: #ffe0b2;
+  --bg: #0a1f0e;
+  --panel: #0f2d18;
+  --panel-border: #2a6b38;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: #e0f0d0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(127,255,79,0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1 {
+  font-family: 'Creepster', cursive;
+  font-size: clamp(36px, 6vw, 64px);
+  color: var(--green-bright);
+  text-shadow: 3px 3px 0 #1a5c00, 0 0 30px rgba(127,255,79,0.4);
+  letter-spacing: 3px;
+  margin: 12px 0 4px;
+  z-index: 1;
+  text-align: center;
+}
+
+.tagline {
+  font-family: 'Fredoka One', cursive;
+  font-size: 14px;
+  color: var(--orange);
+  text-shadow: 1px 1px 0 #8b1a00;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  z-index: 1;
+}
+
+/* ===== LOBBY ===== */
+#lobby {
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lobby-card {
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+}
+
+.lobby-card h2 {
+  font-family: 'Creepster', cursive;
+  font-size: 26px;
+  color: var(--green-bright);
+  margin-bottom: 10px;
+}
+
+.lobby-card p {
+  font-size: 12px;
+  color: #9abf8a;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.step-badge {
+  display: inline-block;
+  background: var(--orange);
+  color: white;
+  font-family: 'Fredoka One', cursive;
+  font-size: 11px;
+  border-radius: 20px;
+  padding: 2px 10px;
+  margin-bottom: 8px;
+}
+
+.big-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.1s;
+  margin-bottom: 8px;
+}
+
+.big-btn.green {
+  background: linear-gradient(135deg, var(--green-bright), #3db522);
+  color: #0d2600;
+  box-shadow: 0 4px 0 #1a5c00;
+}
+.big-btn.green:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #1a5c00; }
+.big-btn.green:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a5c00; }
+
+.big-btn.orange {
+  background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+  color: white;
+  box-shadow: 0 4px 0 #8b1a00;
+}
+.big-btn.orange:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #8b1a00; }
+.big-btn.orange:active { transform: translateY(2px); box-shadow: 0 1px 0 #8b1a00; }
+
+.big-btn.blue {
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: white;
+  box-shadow: 0 4px 0 #0d3d6b;
+}
+.big-btn.blue:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #0d3d6b; }
+.big-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+.code-area {
+  width: 100%;
+  background: #061208;
+  border: 2px solid var(--panel-border);
+  border-radius: 8px;
+  color: var(--green-bright);
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  padding: 10px;
+  resize: none;
+  height: 90px;
+  margin-bottom: 8px;
+}
+
+.code-area::placeholder { color: #3a6a3a; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(127,255,79,0.1);
+  border: 1px solid var(--green-bright);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 12px;
+  color: var(--green-bright);
+  margin-bottom: 8px;
+}
+
+.status-pill.orange { background: rgba(255,107,53,0.1); border-color: var(--orange); color: var(--orange); }
+.status-pill.grey { background: rgba(255,255,255,0.05); border-color: #555; color: #aaa; }
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  animation: blink 1s ease-in-out infinite;
+}
+.dot.orange { background: var(--orange); }
+.dot.grey { background: #888; animation: none; }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.role-badge {
+  font-family: 'Creepster', cursive;
+  font-size: 28px;
+  text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.role-badge.zombie { color: var(--orange); background: rgba(255,107,53,0.1); }
+.role-badge.human  { color: var(--gold);   background: rgba(255,215,0,0.08); }
+
+.copy-btn {
+  padding: 6px 14px;
+  background: rgba(127,255,79,0.15);
+  border: 1px solid var(--green-bright);
+  border-radius: 8px;
+  color: var(--green-bright);
+  font-family: 'Fredoka One', cursive;
+  font-size: 12px;
+  cursor: pointer;
+  margin-left: 6px;
+  transition: background 0.1s;
+}
+.copy-btn:hover { background: rgba(127,255,79,0.28); }
+
+/* ===== GAME ===== */
+#game { display: none; width: 100%; z-index: 1; flex-direction: column; align-items: center; }
+
+.game-wrap {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 0 12px 20px;
+  width: 100%;
+  max-width: 1100px;
+  justify-content: center;
+}
+
+.side-panel {
+  width: 190px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-box {
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.panel-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 13px;
+  color: var(--green-bright);
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 4px;
+}
+
+/* My role banner */
+.my-role-banner {
+  text-align: center;
+  font-family: 'Creepster', cursive;
+  font-size: 18px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2px solid;
+  margin-bottom: 2px;
+}
+.my-role-banner.zombie { color: var(--orange); border-color: var(--orange); background: rgba(255,107,53,0.08); }
+.my-role-banner.human  { color: var(--gold);   border-color: var(--gold);   background: rgba(255,215,0,0.06); }
+
+.turn-indicator {
+  font-family: 'Creepster', cursive;
+  font-size: 22px;
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+.turn-indicator.zombie-turn { color: var(--orange); text-shadow: 0 0 12px rgba(255,107,53,0.6); background: rgba(255,107,53,0.1); }
+.turn-indicator.human-turn  { color: var(--gold);   text-shadow: 0 0 12px rgba(255,215,0,0.6);  background: rgba(255,215,0,0.08); }
+
+.phase-label { font-family:'Fredoka One',cursive; font-size:11px; text-align:center; color:#aaa; margin-top:3px; }
+
+.die-container { display:flex; flex-direction:column; align-items:center; gap:8px; }
+
+.die-face {
+  width:64px; height:64px;
+  background:white; border:3px solid #333; border-radius:12px;
+  display:grid; place-items:center;
+  font-family:'Fredoka One',cursive; font-size:36px; color:#1a1a1a;
+  box-shadow:4px 4px 0 rgba(0,0,0,0.4);
+  transition:transform 0.1s;
+}
+.die-face.rolling { animation: rollDie 0.5s ease-out; }
+@keyframes rollDie {
+  0%{transform:rotate(0)scale(1)} 20%{transform:rotate(-15deg)scale(1.1)}
+  40%{transform:rotate(10deg)scale(0.95)} 60%{transform:rotate(-8deg)scale(1.05)}
+  80%{transform:rotate(4deg)scale(0.98)} 100%{transform:rotate(0)scale(1)}
+}
+
+.die-pips { display:grid; width:50px; height:50px; padding:4px; }
+.pip { width:10px; height:10px; background:#1a1a1a; border-radius:50%; place-self:center; }
+
+.roll-btn {
+  width:100%; padding:9px;
+  background:linear-gradient(135deg,var(--green-bright),#3db522);
+  color:#0d2600; border:none; border-radius:10px;
+  font-family:'Fredoka One',cursive; font-size:16px; cursor:pointer;
+  box-shadow:0 3px 0 #1a5c00; transition:all 0.1s;
+}
+.roll-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 5px 0 #1a5c00; }
+.roll-btn:active:not(:disabled){ transform:translateY(2px);  box-shadow:0 1px 0 #1a5c00; }
+.roll-btn:disabled { background:#2a4a2a; color:#556655; cursor:not-allowed; box-shadow:none; }
+.roll-btn.zombie-btn { background:linear-gradient(135deg,var(--orange),var(--orange-dark)); color:white; box-shadow:0 3px 0 #8b1a00; }
+.roll-btn.zombie-btn:hover:not(:disabled){ box-shadow:0 5px 0 #8b1a00; }
+.roll-btn.zombie-btn:active:not(:disabled){ box-shadow:0 1px 0 #8b1a00; }
+
+.score-row { display:flex; justify-content:space-between; align-items:center; margin:3px 0; font-size:12px; }
+.score-label { color:#aaa; font-family:'Fredoka One',cursive; }
+.score-val { font-family:'Fredoka One',cursive; font-size:15px; }
+.score-val.green { color:var(--green-bright); }
+.score-val.orange{ color:var(--orange); }
+.score-val.blue  { color:var(--blue); }
+.score-val.gold  { color:var(--gold); }
+
+.log-box { max-height:120px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--panel-border) transparent; }
+.log-entry { font-size:10px; padding:2px 0; border-bottom:1px solid rgba(255,255,255,0.04); line-height:1.4; color:#b0c8a0; }
+.log-entry.important{ color:var(--gold); font-weight:800; }
+.log-entry.danger   { color:var(--orange); }
+.log-entry.good     { color:var(--green-bright); }
+
+.safe-btn {
+  width:100%; padding:8px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+  color:white; border:none; border-radius:10px;
+  font-family:'Fredoka One',cursive; font-size:13px; cursor:pointer;
+  box-shadow:0 3px 0 #0d3d6b; transition:all 0.1s;
+}
+.safe-btn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 4px 0 #0d3d6b; }
+.safe-btn:disabled { background:#1a3040; color:#445566; cursor:not-allowed; box-shadow:none; }
+
+.action-hint { font-size:10px; color:#aaa; text-align:center; font-style:italic; line-height:1.4; min-height:28px; }
+
+/* Waiting overlay */
+.waiting-overlay {
+  position:absolute; inset:0; z-index:30;
+  background:rgba(10,31,14,0.82);
+  display:flex; align-items:center; justify-content:center;
+  border-radius:8px;
+  pointer-events:all;
+}
+.waiting-text {
+  font-family:'Creepster',cursive; font-size:22px;
+  color:#aaa; text-align:center; padding:20px;
+}
+
+/* Board */
+.board-wrap { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.board-container { position:relative; }
+
+#board {
+  display:grid;
+  grid-template-columns:repeat(15,1fr);
+  grid-template-rows:repeat(15,1fr);
+  gap:2px;
+  background:#1a5c00;
+  border:4px solid #1a5c00;
+  border-radius:8px;
+  box-shadow:0 0 40px rgba(0,0,0,0.8),0 0 20px rgba(127,255,79,0.1);
+}
+
+.cell {
+  width:44px; height:44px;
+  background:var(--green-cell1); border-radius:3px;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; cursor:default;
+  transition:background 0.15s,transform 0.1s;
+  font-size:9px; font-family:'Fredoka One',cursive;
+  color:rgba(45,90,27,0.45); overflow:hidden;
+}
+.cell:nth-child(even){ background:var(--green-cell2); }
+
+.cell.zombie-start-cell { background:linear-gradient(135deg,#ff8050,var(--orange-dark))!important; color:white; font-size:7px; }
+.cell.escape-cell { background:linear-gradient(135deg,var(--gold),#ff9900)!important; color:#4a2800; font-size:7px; animation:pulseEscape 2s ease-in-out infinite; }
+@keyframes pulseEscape { 0%,100%{box-shadow:inset 0 0 0 0 rgba(255,215,0,0)} 50%{box-shadow:inset 0 0 8px 2px rgba(255,215,0,0.5)} }
+
+.cell.safe-cell { background:linear-gradient(135deg,#87ceeb,#2186c4)!important; color:white; font-size:7px; }
+
+.cell.valid-move        { cursor:pointer; background:rgba(127,255,79,0.35)!important; animation:pulseMove 0.8s ease-in-out infinite alternate; }
+.cell.valid-move:hover  { background:rgba(127,255,79,0.6)!important; transform:scale(1.05); z-index:10; }
+.cell.valid-zombie-move       { cursor:pointer; background:rgba(255,107,53,0.35)!important; animation:pulseZMove 0.8s ease-in-out infinite alternate; }
+.cell.valid-zombie-move:hover { background:rgba(255,107,53,0.6)!important; transform:scale(1.05); z-index:10; }
+.cell.safe-place-target       { cursor:pointer; background:rgba(79,168,212,0.4)!important; animation:pulseSafe 0.8s ease-in-out infinite alternate; }
+.cell.safe-place-target:hover { background:rgba(79,168,212,0.7)!important; transform:scale(1.05); z-index:10; }
+
+@keyframes pulseMove  { from{opacity:0.7} to{opacity:1} }
+@keyframes pulseZMove { from{opacity:0.7} to{opacity:1} }
+@keyframes pulseSafe  { from{opacity:0.6} to{opacity:1} }
+
+.cell-coord { position:absolute; bottom:1px; right:2px; font-size:6px; color:rgba(45,90,27,0.3); font-family:'Nunito',sans-serif; font-weight:400; pointer-events:none; }
+
+.token-on-board {
+  width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; border:2px solid rgba(255,255,255,0.5);
+  cursor:pointer; transition:transform 0.2s,box-shadow 0.2s;
+  position:absolute; z-index:5;
+  box-shadow:0 2px 6px rgba(0,0,0,0.5); user-select:none;
+}
+.token-on-board.zombie-token { background:radial-gradient(circle at 35% 35%,#8bdb4a,#2d6010); border-color:#7fff4f; }
+.token-on-board.human-token  { background:radial-gradient(circle at 35% 35%,var(--human-light),var(--human-warm)); border-color:#ffcc88; font-family:'Fredoka One',cursive; font-size:14px; color:#3a1a00; }
+.token-on-board.selected { transform:scale(1.2); box-shadow:0 0 0 3px white,0 4px 10px rgba(0,0,0,0.6); z-index:20; }
+.token-on-board:hover { transform:scale(1.1); }
+.token-on-board.selected:hover { transform:scale(1.2); }
+
+.safe-on-board { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:20px; pointer-events:none; z-index:3; opacity:0.85; }
+
+.right-panel { width:170px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+
+.token-list { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+.mini-token { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; border:2px solid rgba(255,255,255,0.3); font-family:'Fredoka One',cursive; font-size:12px; }
+.mini-token.zombie   { background:radial-gradient(circle at 35% 35%,#8bdb4a,#2d6010); border-color:#7fff4f; }
+.mini-token.human    { background:radial-gradient(circle at 35% 35%,var(--human-light),var(--human-warm)); border-color:#ffcc88; color:#3a1a00; }
+.mini-token.safe     { background:linear-gradient(135deg,#87ceeb,#2186c4); border-color:var(--blue); color:white; font-size:11px; }
+.mini-token.used     { opacity:0.35; }
+
+.howto-section { font-size:10px; color:#8aaa80; line-height:1.6; }
+.howto-section b { color:#b0e090; }
+
+/* Win screen */
+#win-screen { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:100; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+#win-screen.show { display:flex; }
+.win-box { background:var(--panel); border:3px solid var(--panel-border); border-radius:20px; padding:40px 50px; text-align:center; box-shadow:0 0 60px rgba(127,255,79,0.2); animation:winPop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes winPop { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+.win-emoji { font-size:64px; }
+.win-title { font-family:'Creepster',cursive; font-size:52px; margin:8px 0; }
+.win-title.human-win { color:var(--green-bright); text-shadow:0 0 20px rgba(127,255,79,0.5); }
+.win-title.zombie-win{ color:var(--orange);       text-shadow:0 0 20px rgba(255,107,53,0.5); }
+.win-desc { font-family:'Fredoka One',cursive; font-size:18px; color:#ccc; margin-bottom:20px; }
+.play-again-btn { padding:12px 32px; background:linear-gradient(135deg,var(--green-bright),#3db522); color:#0d2600; border:none; border-radius:12px; font-family:'Fredoka One',cursive; font-size:20px; cursor:pointer; box-shadow:0 4px 0 #1a5c00; transition:all 0.1s; }
+.play-again-btn:hover { transform:translateY(-2px); box-shadow:0 6px 0 #1a5c00; }
+
+#phase-banner { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%)scale(0); background:var(--panel); border:3px solid var(--panel-border); border-radius:16px; padding:16px 40px; font-family:'Creepster',cursive; font-size:36px; z-index:50; pointer-events:none; transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),opacity 0.25s; opacity:0; white-space:nowrap; }
+#phase-banner.show { transform:translate(-50%,-50%)scale(1); opacity:1; }
+
+/* Connection bar */
+#conn-bar {
+  z-index:1; width:100%; max-width:900px;
+  display:none; align-items:center; justify-content:center;
+  gap:10px; margin-bottom:8px; padding:0 12px;
+}
+#conn-bar.show { display:flex; }
+.conn-pill {
+  display:flex; align-items:center; gap:6px;
+  background:rgba(127,255,79,0.1); border:1px solid var(--green-bright);
+  border-radius:20px; padding:4px 14px;
+  font-family:'Fredoka One',cursive; font-size:12px; color:var(--green-bright);
+}
+
+@media(max-width:900px){ .cell{width:36px;height:36px;} .token-on-board{width:28px;height:28px;font-size:15px;} .side-panel,.right-panel{width:150px;} }
+@media(max-width:720px){ .game-wrap{flex-direction:column;align-items:center;} .side-panel,.right-panel{width:100%;max-width:500px;flex-direction:row;flex-wrap:wrap;} .panel-box{flex:1;min-width:140px;} .cell{width:28px;height:28px;font-size:6px;} .token-on-board{width:22px;height:22px;font-size:12px;} .cell-coord{display:none;} }
+</style>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<h1>🧟 ZOMBIE CHASE! 🏃</h1>
+<div class="tagline">MULTIPLAYER</div>
+
+<!-- ===== LOBBY ===== -->
+<div id="lobby">
+
+  <!-- CHOOSE -->
+  <div class="lobby-card" id="card-choose">
+    <h2>🌐 Play with a Friend</h2>
+    <p>One player hosts and gets a short room code. The other player pastes it and the game begins instantly — no accounts, no setup.</p>
+    <button class="big-btn green" onclick="startHost()">🧟 Host Game (you play Zombie)</button>
+    <button class="big-btn orange" onclick="startJoin()">🏃 Join Game (you play Human)</button>
+  </div>
+
+  <!-- HOST -->
+  <div class="lobby-card" id="card-host" style="display:none">
+    <h2>🧟 You are the Zombie</h2>
+    <p>Your room code is shown below. Send it to your friend — the game will start automatically once they join.</p>
+    <div style="text-align:center;margin:14px 0">
+      <div id="room-code-display" style="font-family:'Creepster',cursive;font-size:52px;color:var(--green-bright);letter-spacing:8px;text-shadow:2px 2px 0 #1a5c00">...</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:11px;color:#888;margin-top:4px">your room code</div>
+    </div>
+    <button class="copy-btn" style="width:100%;padding:8px;font-size:14px" onclick="copyRoomCode()">📋 Copy Code</button>
+    <div id="host-status" style="margin-top:10px;text-align:center"></div>
+  </div>
+
+  <!-- JOIN -->
+  <div class="lobby-card" id="card-join" style="display:none">
+    <h2>🏃 You are the Human</h2>
+    <p>Enter the room code your friend sent you and hit Join — the game starts straight away!</p>
+    <input id="join-code-input" type="text" maxlength="8"
+      placeholder="Enter room code…"
+      style="width:100%;background:#061208;border:2px solid var(--panel-border);border-radius:8px;color:var(--green-bright);font-family:'Creepster',cursive;font-size:36px;padding:10px;text-align:center;letter-spacing:6px;margin-bottom:10px;outline:none"
+      oninput="this.value=this.value.toUpperCase()"
+      onkeydown="if(event.key==='Enter')joinGame()"
+    />
+    <button class="big-btn orange" onclick="joinGame()">⚡ Join Game</button>
+    <div id="join-status" style="margin-top:10px;text-align:center"></div>
+  </div>
+
+</div>
+
+<!-- ===== CONNECTION BAR ===== -->
+<div id="conn-bar">
+  <div class="conn-pill"><div class="dot"></div> <span id="conn-label">Connected</span></div>
+  <div class="conn-pill" style="background:rgba(255,107,53,0.1);border-color:var(--orange);color:var(--orange)" id="role-pill">🧟 You are Zombie</div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="game">
+  <div class="game-wrap">
+
+    <!-- LEFT -->
+    <div class="side-panel">
+      <div class="panel-box">
+        <div id="my-role-banner" class="my-role-banner zombie">🧟 YOU: ZOMBIE</div>
+        <div class="turn-indicator zombie-turn" id="turn-indicator">🧟 ZOMBIE'S TURN</div>
+        <div class="phase-label" id="phase-label">Roll to start</div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">🎲 DICE</div>
+        <div class="die-container">
+          <div class="die-face" id="die-display"><div class="die-pips" id="die-pips"></div></div>
+          <button class="roll-btn zombie-btn" id="roll-btn" onclick="rollDice()">Roll Die 🎲</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">🛡️ SAFE SPACES</div>
+        <div class="score-row"><span class="score-label">Remaining:</span><span class="score-val blue" id="safe-count">3</span></div>
+        <button class="safe-btn" id="safe-btn" onclick="toggleSafePlacement()" disabled>Place Safe Space</button>
+        <div class="action-hint" id="action-hint"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">📊 SCORE</div>
+        <div class="score-row"><span class="score-label">Humans:</span><span class="score-val gold" id="human-count">3</span></div>
+        <div class="score-row"><span class="score-label">Converted:</span><span class="score-val orange" id="converted-count">0</span></div>
+        <div class="score-row"><span class="score-label">Zombies:</span><span class="score-val green" id="zombie-count">1</span></div>
+        <div class="score-row"><span class="score-label">Escaped:</span><span class="score-val blue" id="escaped-count">0</span></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">📜 LOG</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-wrap">
+      <div class="board-container">
+        <div id="board"></div>
+        <div class="waiting-overlay" id="waiting-overlay" style="display:none">
+          <div class="waiting-text">⏳ Waiting for<br>opponent's move…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+      <div class="panel-box">
+        <div class="panel-title">🧟 ZOMBIES</div>
+        <div class="token-list" id="zombie-list"></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">🏃 HUMANS</div>
+        <div class="token-list" id="human-list"></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">🛡️ SAFE TOKENS</div>
+        <div class="token-list" id="safe-list"></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">📖 HOW TO PLAY</div>
+        <div class="howto-section">
+          <b>🧟 Zombie:</b> Roll, select zombie, click highlighted tile. Exact roll required. No diagonals. Land on human to convert.<br><br>
+          <b>🏃 Human:</b> Roll, select human, click highlighted tile. Can stop early. No diagonals. Reach ⭐ to win!<br><br>
+          <b>🛡️ Safe Space:</b> Human only. Place instead of moving (5+ apart). Land exactly to shelter — skip next turn, zombies blocked.<br><br>
+          <b>🎲 Roll 6:</b> Move as normal + opponent gets a new token!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Win -->
+<div id="win-screen">
+  <div class="win-box">
+    <div class="win-emoji" id="win-emoji">🏆</div>
+    <div class="win-title" id="win-title">HUMANS WIN!</div>
+    <div class="win-desc" id="win-desc">A brave human escaped!</div>
+    <button class="play-again-btn" onclick="location.reload()">Play Again 🔄</button>
+  </div>
+</div>
+
+<div id="phase-banner"></div>
+
+<script>
+// =============================================
+// PEERJS SIGNALLING — single room code
+// Host gets a short ID from PeerJS server.
+// Peer enters that ID and connects directly.
+// PeerJS handles all WebRTC signalling via its
+// free hosted server (peerjs.com).
+// =============================================
+
+let peer = null;       // PeerJS Peer object
+let conn = null;       // PeerJS DataConnection
+let myRole = null;     // 'zombie' | 'human'
+let isHost = false;
+let roomCode = null;
+
+function setStatus(elId, msg, color='#9abf8a') {
+  const el = document.getElementById(elId);
+  if (el) el.innerHTML = `<span style="color:${color};font-family:'Fredoka One',cursive;font-size:12px">${msg}</span>`;
+}
+
+// ---- HOST ----
+function startHost() {
+  isHost = true; myRole = 'zombie';
+  document.getElementById('card-choose').style.display = 'none';
+  document.getElementById('card-host').style.display = 'block';
+  setStatus('host-status', '⏳ Getting room code…');
+
+  // Generate a short 4-char code and use it as the PeerJS ID
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  roomCode = Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+
+  peer = new Peer(roomCode, { debug: 0 });
+
+  peer.on('open', (id) => {
+    document.getElementById('room-code-display').textContent = id;
+    setStatus('host-status', '⏳ Waiting for friend to join…', 'var(--gold)');
+  });
+
+  peer.on('connection', (c) => {
+    conn = c;
+    setupConn();
+    setStatus('host-status', '✅ Friend connected! Starting game…', 'var(--green-bright)');
+  });
+
+  peer.on('error', (e) => setStatus('host-status', '❌ Error: ' + e.message, 'var(--orange)'));
+}
+
+function copyRoomCode() {
+  const code = document.getElementById('room-code-display').textContent;
+  navigator.clipboard.writeText(code).catch(() => {});
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = orig, 1800);
+}
+
+// ---- JOIN ----
+function startJoin() {
+  isHost = false; myRole = 'human';
+  document.getElementById('card-choose').style.display = 'none';
+  document.getElementById('card-join').style.display = 'block';
+}
+
+function joinGame() {
+  const code = document.getElementById('join-code-input').value.trim();
+  if (!code) { setStatus('join-status', '⚠️ Enter the room code first!', 'var(--orange)'); return; }
+  setStatus('join-status', '⏳ Connecting…', 'var(--gold)');
+
+  peer = new Peer({ debug: 0 });
+
+  peer.on('open', () => {
+    conn = peer.connect(code, { reliable: true });
+    setupConn();
+  });
+
+  peer.on('error', (e) => setStatus('join-status', '❌ Could not connect: ' + e.message + '. Check the code and try again.', 'var(--orange)'));
+}
+
+// ---- SHARED ----
+function setupConn() {
+  conn.on('open', () => {
+    document.getElementById('lobby').style.display = 'none';
+    document.getElementById('conn-bar').classList.add('show');
+    document.getElementById('game').style.display = 'flex';
+    document.getElementById('conn-label').textContent = 'Connected';
+    document.getElementById('role-pill').textContent = myRole === 'zombie' ? '🧟 You are Zombie' : '🏃 You are Human';
+    initGame();
+  });
+
+  conn.on('data', (data) => {
+    handleMessage(data);
+  });
+
+  conn.on('close', () => {
+    document.getElementById('conn-label').textContent = '⚠️ Disconnected';
+  });
+
+  conn.on('error', (e) => console.error('conn error', e));
+}
+
+function send(msg) {
+  if (conn && conn.open) conn.send(msg);
+}
+
+// =============================================
+// GAME LOGIC
+// =============================================
+const SIZE = 15;
+const CENTRE = { r: 7, c: 7 };
+const ESCAPE = { r: 0, c: 14 };
+const HUMAN_START_ROW = SIZE - 1;
+const SAFE_SPACE_COUNT = 3;
+const SAFE_SPACE_MIN_DIST = 5;
+
+let state = {};
+
+function isMyTurn() {
+  return state.turn === myRole;
+}
+
+function initGame() {
+  state = {
+    turn: 'zombie',
+    phase: 'roll',
+    diceValue: null,
+    selectedToken: null,
+    zombies: [{ id: 1, r: CENTRE.r, c: CENTRE.c }],
+    humans: [
+      { id: 1, r: HUMAN_START_ROW, c: 2,  sheltering: false, skipTurn: false },
+      { id: 2, r: HUMAN_START_ROW, c: 7,  sheltering: false, skipTurn: false },
+      { id: 3, r: HUMAN_START_ROW, c: 12, sheltering: false, skipTurn: false },
+    ],
+    safes: [],
+    safeTokensLeft: SAFE_SPACE_COUNT,
+    escapedCount: 0,
+    convertedCount: 0,
+    nextZombieId: 2,
+    nextHumanId: 4,
+    validMoves: [],
+    placingSafe: false,
+  };
+
+  // Update role banner
+  const banner = document.getElementById('my-role-banner');
+  banner.textContent = myRole === 'zombie' ? '🧟 YOU: ZOMBIE' : '🏃 YOU: HUMAN';
+  banner.className = 'my-role-banner ' + myRole;
+
+  buildBoard();
+  renderBoard();
+  log('Game started! Zombie goes first.', 'important');
+  showPhaseBanner('🧟 Zombie Turn', '#ff6b35');
+  updateWaitingOverlay();
+}
+
+// ---- Incoming messages ----
+function handleMessage(msg) {
+  switch (msg.type) {
+    case 'roll':
+      applyRoll(msg.value, false);
+      break;
+    case 'move':
+      applyMove(msg.r, msg.c, false);
+      break;
+    case 'place-safe':
+      applyPlaceSafe(msg.r, msg.c, false);
+      break;
+  }
+}
+
+// =============================================
+// DICE
+// =============================================
+function rollDice() {
+  if (!isMyTurn() || state.phase !== 'roll') return;
+  const val = Math.floor(Math.random() * 6) + 1;
+  send({ type: 'roll', value: val });
+  applyRoll(val, true);
+}
+
+function applyRoll(val, isMe) {
+  state.diceValue = val;
+  showDie(val);
+  log(`${state.turn === 'zombie' ? '🧟 Zombie' : '🏃 Human'} rolled a ${val}!`, val === 6 ? 'important' : '');
+
+  if (val === 6) {
+    if (state.turn === 'zombie') {
+      addHuman();
+      log('⚡ Rolled 6! New human joins the bottom row!', 'good');
+    } else {
+      addZombie();
+      log('⚡ Rolled 6! New zombie rises at the centre!', 'danger');
+    }
+  }
+
+  // Clear shelter flags
+  for (const h of state.humans) { if (h.sheltering) { h.sheltering = false; h.skipTurn = false; } }
+
+  state.phase = 'select';
+
+  if (state.turn === 'human' && state.humans.filter(h => !h.skipTurn).length === 0) {
+    log('All humans sheltering — turn skipped.', '');
+    endTurn(); return;
+  }
+
+  renderBoard();
+  updateWaitingOverlay();
+}
+
+// =============================================
+// TOKEN / CELL INTERACTION
+// =============================================
+function onTokenClick(type, id) {
+  if (!isMyTurn()) return;
+  if (state.placingSafe) return;
+  if (state.phase !== 'select' && state.phase !== 'move') return;
+
+  if (state.turn === 'zombie' && type === 'zombie') {
+    state.selectedToken = { type: 'zombie', id };
+    state.phase = 'move';
+    computeZombieMoves(id);
+    renderBoard();
+  } else if (state.turn === 'human' && type === 'human') {
+    const h = state.humans.find(x => x.id === id);
+    if (!h || h.skipTurn) return;
+    state.selectedToken = { type: 'human', id };
+    state.phase = 'move';
+    computeHumanMoves(id);
+    renderBoard();
+  }
+}
+
+function onCellClick(r, c) {
+  if (!isMyTurn()) return;
+
+  if (state.placingSafe) {
+    const isValid = state.validMoves.some(m => m.r === r && m.c === c);
+    if (!isValid) { log('Invalid — must be 5+ tiles from other safe spaces.', 'danger'); return; }
+    send({ type: 'place-safe', r, c });
+    applyPlaceSafe(r, c, true);
+    return;
+  }
+
+  if (state.phase !== 'move') return;
+  const isValid = state.validMoves.some(m => m.r === r && m.c === c);
+  if (!isValid) return;
+
+  send({ type: 'move', r, c });
+  applyMove(r, c, true);
+}
+
+// =============================================
+// APPLY ACTIONS (called for both local & remote)
+// =============================================
+function applyMove(tr, tc, isMe) {
+  if (state.turn === 'zombie') {
+    // Find selected zombie — for remote moves, pick the one that can reach this cell
+    if (!isMe) {
+      // Remote: find which zombie moved (the one whose valid moves include tr,tc)
+      for (const z of state.zombies) {
+        computeZombieMoves(z.id);
+        if (state.validMoves.some(m => m.r === tr && m.c === tc)) {
+          state.selectedToken = { type: 'zombie', id: z.id };
+          break;
+        }
+      }
+    }
+    moveZombie(tr, tc);
+  } else {
+    if (!isMe) {
+      for (const h of state.humans) {
+        if (h.skipTurn) continue;
+        computeHumanMoves(h.id);
+        if (state.validMoves.some(m => m.r === tr && m.c === tc)) {
+          state.selectedToken = { type: 'human', id: h.id };
+          break;
+        }
+      }
+    }
+    moveHuman(tr, tc);
+  }
+}
+
+function applyPlaceSafe(r, c, isMe) {
+  state.safes.push({ r, c });
+  state.safeTokensLeft--;
+  state.placingSafe = false;
+  state.validMoves = [];
+  log(`🛡️ Safe Space placed at ${colLabel(c)}${SIZE - r}.`, '');
+  endTurn();
+  renderBoard();
+}
+
+// =============================================
+// MOVEMENT
+// =============================================
+function computeZombieMoves(zombieId) {
+  const z = state.zombies.find(x => x.id === zombieId);
+  if (!z) { state.validMoves = []; return; }
+  const steps = state.diceValue;
+
+  const blockedZombies = new Set(state.zombies.filter(x => x.id !== zombieId).map(x => `${x.r},${x.c}`));
+  const safeSet = new Set(state.safes.map(s => `${s.r},${s.c}`));
+  const humanSet = new Set(state.humans.map(h => `${h.r},${h.c}`));
+
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  const visited = {};
+  const queue = [{ r: z.r, c: z.c, steps: 0 }];
+  const reachable = new Set();
+
+  while (queue.length) {
+    const cur = queue.shift();
+    const key = `${cur.r},${cur.c},${cur.steps}`;
+    if (visited[key]) continue;
+    visited[key] = true;
+
+    if (cur.steps === steps) {
+      if (!blockedZombies.has(`${cur.r},${cur.c}`) && !safeSet.has(`${cur.r},${cur.c}`)) {
+        reachable.add(`${cur.r},${cur.c}`);
+      }
+      continue;
+    }
+
+    for (const [dr, dc] of dirs) {
+      const nr = cur.r + dr, nc = cur.c + dc;
+      if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+      if (blockedZombies.has(`${nr},${nc}`)) continue;
+      if (safeSet.has(`${nr},${nc}`)) continue;
+      if (humanSet.has(`${nr},${nc}`) && cur.steps + 1 < steps) continue;
+      queue.push({ r: nr, c: nc, steps: cur.steps + 1 });
+    }
+  }
+
+  reachable.delete(`${z.r},${z.c}`);
+  state.validMoves = Array.from(reachable).map(k => { const [r,c]=k.split(',').map(Number); return {r,c}; });
+}
+
+function computeHumanMoves(humanId) {
+  const h = state.humans.find(x => x.id === humanId);
+  if (!h) { state.validMoves = []; return; }
+  const maxSteps = state.diceValue;
+
+  const occupied = new Set(
+    state.humans.filter(x => x.id !== humanId).map(x => `${x.r},${x.c}`)
+    .concat(state.zombies.map(z => `${z.r},${z.c}`))
+  );
+
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  const visited = new Set();
+  const reachable = new Set();
+  const queue = [{ r: h.r, c: h.c, steps: 0 }];
+
+  while (queue.length) {
+    const cur = queue.shift();
+    const key = `${cur.r},${cur.c},${cur.steps}`;
+    if (visited.has(key)) continue;
+    visited.add(key);
+    if (cur.steps > 0) reachable.add(`${cur.r},${cur.c}`);
+    if (cur.steps >= maxSteps) continue;
+    for (const [dr,dc] of dirs) {
+      const nr = cur.r+dr, nc = cur.c+dc;
+      if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+      if (occupied.has(`${nr},${nc}`)) continue;
+      queue.push({ r: nr, c: nc, steps: cur.steps+1 });
+    }
+  }
+
+  const dist = Math.abs(h.r - ESCAPE.r) + Math.abs(h.c - ESCAPE.c);
+  if (dist <= maxSteps) reachable.add(`${ESCAPE.r},${ESCAPE.c}`);
+  reachable.delete(`${h.r},${h.c}`);
+  state.validMoves = Array.from(reachable).map(k => { const [r,c]=k.split(',').map(Number); return {r,c}; });
+}
+
+function moveZombie(tr, tc) {
+  const z = state.zombies.find(x => x.id === state.selectedToken.id);
+  if (!z) return;
+  z.r = tr; z.c = tc;
+  log(`🧟 Zombie ${z.id} → ${colLabel(tc)}${SIZE-tr}`);
+
+  const humanIdx = state.humans.findIndex(h => h.r === tr && h.c === tc);
+  if (humanIdx !== -1) {
+    const h = state.humans[humanIdx];
+    log(`💀 Human ${h.id} CONVERTED!`, 'danger');
+    state.convertedCount++;
+    state.humans.splice(humanIdx, 1);
+    setTimeout(() => {
+      state.zombies.push({ id: state.nextZombieId++, r: tr, c: tc });
+      renderBoard(); checkWin();
+    }, 400);
+  }
+
+  state.validMoves = []; state.selectedToken = null;
+  renderBoard(); checkWin();
+  setTimeout(() => endTurn(), humanIdx === -1 ? 300 : 850);
+}
+
+function moveHuman(tr, tc) {
+  const h = state.humans.find(x => x.id === state.selectedToken.id);
+  if (!h) return;
+  h.r = tr; h.c = tc;
+  log(`🏃 Human ${h.id} → ${colLabel(tc)}${SIZE-tr}`);
+
+  if (tr === ESCAPE.r && tc === ESCAPE.c) {
+    log(`🏆 Human ${h.id} ESCAPED!`, 'good');
+    state.escapedCount++;
+    state.humans.splice(state.humans.indexOf(h), 1);
+    state.validMoves = []; state.selectedToken = null;
+    renderBoard();
+    setTimeout(() => showWin('human'), 300);
+    return;
+  }
+
+  const onSafe = state.safes.some(s => s.r === tr && s.c === tc);
+  if (onSafe) { h.sheltering = true; h.skipTurn = true; log(`🛡️ Human ${h.id} is sheltering!`, ''); }
+
+  state.validMoves = []; state.selectedToken = null;
+  renderBoard(); checkWin();
+  setTimeout(() => endTurn(), 300);
+}
+
+// =============================================
+// SAFE SPACE
+// =============================================
+function toggleSafePlacement() {
+  if (!isMyTurn()) return;
+  if (state.turn !== 'human') return;
+  if (state.phase !== 'roll' && state.phase !== 'select') return;
+  state.placingSafe = !state.placingSafe;
+  if (state.placingSafe) {
+    computeSafePlacementTargets();
+    log('🛡️ Select a tile to place Safe Space.', '');
+  } else {
+    state.validMoves = [];
+  }
+  renderBoard(); updateSidePanels();
+}
+
+function computeSafePlacementTargets() {
+  const occupied = new Set(
+    state.zombies.map(z=>`${z.r},${z.c}`)
+    .concat(state.humans.map(h=>`${h.r},${h.c}`))
+    .concat(state.safes.map(s=>`${s.r},${s.c}`))
+  );
+  occupied.add(`${ESCAPE.r},${ESCAPE.c}`);
+  const targets = [];
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    if (occupied.has(`${r},${c}`)) continue;
+    let tooClose = false;
+    for (const s of state.safes) {
+      if (Math.abs(r-s.r) < SAFE_SPACE_MIN_DIST && Math.abs(c-s.c) < SAFE_SPACE_MIN_DIST) { tooClose=true; break; }
+    }
+    if (!tooClose) targets.push({ r, c });
+  }
+  state.validMoves = targets;
+}
+
+// =============================================
+// HELPERS
+// =============================================
+function addHuman() {
+  const occ = new Set(state.humans.map(h=>`${h.r},${h.c}`).concat(state.zombies.map(z=>`${z.r},${z.c}`)));
+  for (let c = 0; c < SIZE; c++) {
+    if (!occ.has(`${HUMAN_START_ROW},${c}`)) {
+      state.humans.push({ id: state.nextHumanId++, r: HUMAN_START_ROW, c, sheltering:false, skipTurn:false }); return;
+    }
+  }
+}
+
+function addZombie() {
+  const occ = new Set(state.zombies.map(z=>`${z.r},${z.c}`).concat(state.humans.map(h=>`${h.r},${h.c}`)));
+  for (let d = 0; d < SIZE; d++) for (let dr=-d;dr<=d;dr++) for (let dc=-d;dc<=d;dc++) {
+    if (Math.abs(dr)!==d && Math.abs(dc)!==d) continue;
+    const nr=CENTRE.r+dr, nc=CENTRE.c+dc;
+    if (nr<0||nr>=SIZE||nc<0||nc>=SIZE) continue;
+    if (!occ.has(`${nr},${nc}`)) { state.zombies.push({ id:state.nextZombieId++, r:nr, c:nc }); return; }
+  }
+}
+
+function checkWin() {
+  if (state.humans.length === 0 && state.escapedCount === 0) setTimeout(() => showWin('zombie'), 300);
+}
+
+function endTurn() {
+  state.diceValue = null; state.selectedToken = null;
+  state.validMoves = []; state.placingSafe = false;
+
+  if (state.turn === 'zombie') {
+    for (const h of state.humans) { if (h.skipTurn) { h.skipTurn=false; h.sheltering=false; } }
+  }
+
+  state.turn = state.turn === 'zombie' ? 'human' : 'zombie';
+  state.phase = 'roll';
+
+  showPhaseBanner(state.turn === 'zombie' ? '🧟 Zombie Turn' : '🏃 Human Turn',
+    state.turn === 'zombie' ? '#ff6b35' : '#ffd700');
+
+  renderBoard(); updateWaitingOverlay();
+}
+
+function updateWaitingOverlay() {
+  document.getElementById('waiting-overlay').style.display = isMyTurn() ? 'none' : 'flex';
+  updateSidePanels();
+}
+
+function colLabel(c) { return String.fromCharCode(65+c); }
+
+// =============================================
+// RENDERING
+// =============================================
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.id = `cell-${r}-${c}`;
+    if (r===ESCAPE.r && c===ESCAPE.c) {
+      cell.classList.add('escape-cell');
+      cell.innerHTML = '⭐<br><span style="font-size:6px">ESCAPE</span>';
+    } else if (r===CENTRE.r && c===CENTRE.c) {
+      cell.classList.add('zombie-start-cell');
+      cell.innerHTML = '🧟<br><span style="font-size:6px">START</span>';
+    } else {
+      const coord = document.createElement('span');
+      coord.className = 'cell-coord';
+      coord.textContent = `${String.fromCharCode(65+c)}${SIZE-r}`;
+      cell.appendChild(coord);
+    }
+    cell.addEventListener('click', () => onCellClick(r, c));
+    board.appendChild(cell);
+  }
+}
+
+function renderBoard() {
+  document.querySelectorAll('.token-on-board, .safe-on-board').forEach(el => el.remove());
+  document.querySelectorAll('.cell').forEach(cell => {
+    cell.classList.remove('valid-move','valid-zombie-move','safe-place-target','safe-cell');
+  });
+
+  for (const s of state.safes) {
+    const cell = document.getElementById(`cell-${s.r}-${s.c}`);
+    if (cell) { cell.classList.add('safe-cell'); const icon=document.createElement('div'); icon.className='safe-on-board'; icon.textContent='🛡️'; cell.appendChild(icon); }
+  }
+
+  if (isMyTurn()) {
+    for (const m of state.validMoves) {
+      const cell = document.getElementById(`cell-${m.r}-${m.c}`);
+      if (cell) cell.classList.add(state.placingSafe ? 'safe-place-target' : state.turn==='zombie' ? 'valid-zombie-move' : 'valid-move');
+    }
+  }
+
+  for (const z of state.zombies) {
+    const cell = document.getElementById(`cell-${z.r}-${z.c}`);
+    if (!cell) continue;
+    const tok = document.createElement('div');
+    tok.className = 'token-on-board zombie-token';
+    tok.textContent = '🧟';
+    if (state.selectedToken?.type==='zombie' && state.selectedToken?.id===z.id) tok.classList.add('selected');
+    tok.addEventListener('click', (e) => { e.stopPropagation(); onTokenClick('zombie', z.id); });
+    cell.appendChild(tok);
+  }
+
+  for (const h of state.humans) {
+    const cell = document.getElementById(`cell-${h.r}-${h.c}`);
+    if (!cell) continue;
+    const tok = document.createElement('div');
+    tok.className = 'token-on-board human-token';
+    tok.textContent = h.id;
+    if (h.sheltering) tok.style.opacity = '0.6';
+    if (state.selectedToken?.type==='human' && state.selectedToken?.id===h.id) tok.classList.add('selected');
+    tok.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.turn==='zombie' && state.phase==='move') onCellClick(h.r, h.c);
+      else onTokenClick('human', h.id);
+    });
+    cell.appendChild(tok);
+  }
+
+  updateSidePanels();
+}
+
+function updateSidePanels() {
+  document.getElementById('human-count').textContent = state.humans.length;
+  document.getElementById('converted-count').textContent = state.convertedCount;
+  document.getElementById('zombie-count').textContent = state.zombies.length;
+  document.getElementById('escaped-count').textContent = state.escapedCount;
+  document.getElementById('safe-count').textContent = state.safeTokensLeft;
+
+  const ti = document.getElementById('turn-indicator');
+  ti.textContent = state.turn === 'zombie' ? '🧟 ZOMBIE\'S TURN' : '🏃 HUMAN\'S TURN';
+  ti.className = 'turn-indicator ' + (state.turn==='zombie' ? 'zombie-turn' : 'human-turn');
+
+  const myTurn = isMyTurn();
+  const rollBtn = document.getElementById('roll-btn');
+  rollBtn.disabled = !myTurn || state.phase !== 'roll';
+  rollBtn.className = 'roll-btn ' + (state.turn==='zombie' ? 'zombie-btn' : '');
+  rollBtn.textContent = state.phase==='roll' ? 'Roll Die 🎲' : (state.diceValue ? `Rolled: ${state.diceValue}` : 'Roll Die 🎲');
+
+  const safeBtn = document.getElementById('safe-btn');
+  const canSafe = myTurn && state.turn==='human' && (state.phase==='roll'||state.phase==='select') && state.safeTokensLeft > 0;
+  safeBtn.disabled = !canSafe && !state.placingSafe;
+  safeBtn.textContent = state.placingSafe ? '❌ Cancel' : '🛡️ Place Safe Space';
+
+  document.getElementById('phase-label').textContent =
+    !myTurn ? `Waiting for ${state.turn === 'zombie' ? 'zombie' : 'human'} player…` :
+    state.phase==='roll' ? 'Your turn — Roll the die!' :
+    state.phase==='select' ? `Select a ${state.turn} to move` :
+    state.phase==='move' ? `Choose destination` : '';
+
+  let hint = '';
+  if (!myTurn) hint = "It's your opponent's turn";
+  else if (state.phase==='move' && state.turn==='zombie') hint = 'Exact roll required. No diagonals!';
+  else if (state.phase==='move' && state.turn==='human') hint = 'Can stop early. No diagonals!';
+  else if (state.placingSafe) hint = 'Click any empty tile (5+ from others)';
+  document.getElementById('action-hint').textContent = hint;
+
+  const zombieList = document.getElementById('zombie-list');
+  zombieList.innerHTML = '';
+  state.zombies.forEach(z => { const m=document.createElement('div'); m.className='mini-token zombie'; m.textContent='🧟'; zombieList.appendChild(m); });
+
+  const humanList = document.getElementById('human-list');
+  humanList.innerHTML = '';
+  state.humans.forEach(h => { const m=document.createElement('div'); m.className='mini-token human'; m.textContent=h.id; humanList.appendChild(m); });
+
+  const safeList = document.getElementById('safe-list');
+  safeList.innerHTML = '';
+  for (let i=0;i<SAFE_SPACE_COUNT;i++) { const m=document.createElement('div'); m.className='mini-token safe'+(i>=state.safeTokensLeft+state.safes.length?' used':''); m.textContent='🛡️'; safeList.appendChild(m); }
+}
+
+const PIP_LAYOUTS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[0,2],[2,0],[2,2]], 5:[[0,0],[0,2],[1,1],[2,0],[2,2]], 6:[[0,0],[0,2],[1,0],[1,2],[2,0],[2,2]] };
+
+function showDie(val) {
+  const pips = document.getElementById('die-pips');
+  pips.innerHTML = '';
+  pips.style.gridTemplateColumns = 'repeat(3,1fr)';
+  pips.style.gridTemplateRows = 'repeat(3,1fr)';
+  const grid = Array(9).fill(false);
+  for (const [r,c] of (PIP_LAYOUTS[val]||[])) grid[r*3+c]=true;
+  for (let i=0;i<9;i++) { const pip=document.createElement('div'); if(grid[i]) pip.className='pip'; pips.appendChild(pip); }
+  const dieFace = document.getElementById('die-display');
+  dieFace.classList.add('rolling');
+  setTimeout(()=>dieFace.classList.remove('rolling'),500);
+}
+
+function log(msg, type='') {
+  const box = document.getElementById('log-box');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry'+(type?` ${type}`:'');
+  entry.textContent = msg;
+  box.insertBefore(entry, box.firstChild);
+  while (box.children.length > 40) box.removeChild(box.lastChild);
+}
+
+function showPhaseBanner(text, color) {
+  const b = document.getElementById('phase-banner');
+  b.textContent = text; b.style.color = color; b.style.borderColor = color;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 1200);
+}
+
+function showWin(winner) {
+  const ws = document.getElementById('win-screen');
+  document.getElementById('win-emoji').textContent = winner==='human' ? '🏆' : '🧟';
+  document.getElementById('win-title').textContent = winner==='human' ? 'HUMANS WIN!' : 'ZOMBIES WIN!';
+  document.getElementById('win-title').className = 'win-title '+(winner==='human'?'human-win':'zombie-win');
+  document.getElementById('win-desc').textContent = winner==='human' ? 'A brave human escaped!' : 'All humans converted…';
+  ws.classList.add('show');
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  el.select();
+  try {
+    navigator.clipboard.writeText(el.value);
+  } catch {
+    document.execCommand('copy');
+  }
+  const btn = el.nextElementSibling;
+  if (btn) { const orig = btn.textContent; btn.textContent = '✅ Copied!'; setTimeout(()=>{ btn.textContent = orig; }, 1800); }
+}
+</script>
+</body>
+</html>
